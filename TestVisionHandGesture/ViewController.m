@@ -109,6 +109,54 @@
 //            VNHumanHandPoseObservationJointNameWrist
         ];
         
+        CGPoint thumbTip = [self pointInHand:VNHumanHandPoseObservationJointNameThumbTip handObservation:handObservation];
+        CGPoint thumbIP = [self pointInHand:VNHumanHandPoseObservationJointNameThumbIP handObservation:handObservation];
+        CGPoint thumbMP = [self pointInHand:VNHumanHandPoseObservationJointNameThumbMP handObservation:handObservation];
+        CGPoint thumbCMC = [self pointInHand:VNHumanHandPoseObservationJointNameThumbCMC handObservation:handObservation];
+
+        CGPoint indexTip = [self pointInHand:VNHumanHandPoseObservationJointNameIndexTip handObservation:handObservation];
+        CGPoint middleTip = [self pointInHand:VNHumanHandPoseObservationJointNameMiddleTip handObservation:handObservation];
+        CGPoint ringTip = [self pointInHand:VNHumanHandPoseObservationJointNameRingTip handObservation:handObservation];
+        CGPoint littleTip = [self pointInHand:VNHumanHandPoseObservationJointNameLittleTip handObservation:handObservation];
+        if (middleTip.y < thumbTip.y && ringTip.y < thumbTip.y && littleTip.y < thumbTip.y) {
+        } else {
+            NSLog(@"三指在下方 NO");
+            break;
+        }
+        
+//        BOOL isLine = arePointsAlmostCollinear(thumbTip, thumbCMC, thumbMP, thumbIP, 0.2);
+        CGFloat thumbAngle = calculateAngle(thumbTip, thumbCMC, thumbMP);
+        if (thumbAngle > 160) {
+            //检测指尖和拇指之间距离
+            CGFloat thumbABDismiss = calculateDistancePoints(thumbTip, thumbIP);
+//            NSLog(@"thum: %@, %@, %@", NSStringFromCGPoint(thumbTip) , NSStringFromCGPoint(thumbIP), NSStringFromCGPoint(thumbMP));
+            CGFloat thumbAndIndexDismiss = calculateDistancePoints(thumbTip, indexTip);
+            if (thumbAndIndexDismiss <= thumbABDismiss) {
+                
+                //检测拇指与其他三指距离
+                CGFloat thumbAndMiddleDismiss = calculateDistancePoints(thumbTip, middleTip);
+                CGFloat thumbAndRingDismiss = calculateDistancePoints(thumbTip, ringTip);
+                CGFloat thumbAndLittleDismiss = calculateDistancePoints(thumbTip, littleTip);
+//                NSLog(@"三指距离 %lf, %lf, %lf", thumbAndMiddleDismiss, thumbAndRingDismiss, thumbAndLittleDismiss);
+                if (thumbAndMiddleDismiss <= thumbAndRingDismiss && thumbAndRingDismiss*0.90 <= thumbAndLittleDismiss) {
+                    if (thumbAndMiddleDismiss > thumbAndIndexDismiss * 5) {
+                        NSLog(@"三指距离 YES %lf %lf, %lf, %lf", thumbAndMiddleDismiss/thumbAndIndexDismiss, thumbAndMiddleDismiss, thumbAndRingDismiss, thumbAndLittleDismiss);
+                    } else {
+                        NSLog(@"三指距离 NO %lf %lf, %lf, %lf", thumbAndMiddleDismiss/thumbAndIndexDismiss, thumbAndMiddleDismiss, thumbAndRingDismiss, thumbAndLittleDismiss);
+                    }
+                } else {
+                    NSLog(@"三指距离 NO %lf, %lf, %lf", thumbAndMiddleDismiss, thumbAndRingDismiss, thumbAndLittleDismiss);
+                }
+
+            } else {
+                NSLog(@"食指不近:NO");
+            }
+        } else {
+            NSLog(@"line不在一条线:NO line");
+        }
+
+//        NSLog(@"isLine: %@, %lf", thumbAngle > 170 ? @"YES" : @"NO", thumbAngle);
+
         for (VNHumanHandPoseObservationJointName key in allKeys) {
             NSError *pointError = nil;
             VNRecognizedPoint *point = [handObservation recognizedPointForKey:key error:&pointError];
@@ -117,7 +165,7 @@
             }
             
             // 将关键点坐标从归一化的值转换为屏幕坐o
-            NSLog(@"point location:%lf, %lf", point.location.x, point.location.y);
+//            NSLog(@"point location:%lf, %lf", point.location.x, point.location.y);
             
 //            CGPoint normalizedPoint = CGPointMake(point.location.x, 1 - point.location.y); // Vision 的坐标系是倒置的
             CGPoint normalizedPoint = CGPointMake(1 - point.location.y, point.location.x); // Vision 的坐标系是倒置的
@@ -139,18 +187,71 @@
     }
 }
 
+- (CGPoint)pointInHand:(VNHumanHandPoseObservationJointName)key handObservation:(VNHumanHandPoseObservation *)handObservation {
+    NSError *pointError = nil;
+    VNRecognizedPoint *point = [handObservation recognizedPointForKey:key error:&pointError];
+    // 将关键点坐标从归一化的值转换为屏幕坐o
+//    NSLog(@"point location:%lf, %lf", point.location.x, point.location.y);
+    
+    CGPoint normalizedPoint = CGPointMake(1 - point.location.y, point.location.x); // Vision 的坐标系是倒置的
+    CGPoint screenPoint = CGPointMake(normalizedPoint.x * self.view.bounds.size.width,
+                                      normalizedPoint.y * self.view.bounds.size.height);
+    return screenPoint;
+}
+
+CGFloat calculateDistancePoints(CGPoint p1, CGPoint p2) {
+    CGFloat deltaX = p2.x - p1.x;
+    CGFloat deltaY = p2.y - p1.y;
+    return sqrt(deltaX * deltaX + deltaY * deltaY);
+}
+
 BOOL arePointsAlmostCollinear(CGPoint p1, CGPoint p2, CGPoint p3, CGPoint p4, CGFloat tolerance) {
     // 计算斜率
     CGFloat slope12 = (p2.y - p1.y) / (p2.x - p1.x);
     CGFloat slope13 = (p3.y - p1.y) / (p3.x - p1.x);
-    CGFloat slope14 = (p4.y - p1.y) / (p4.x - p1.x);
+//    CGFloat slope14 = (p4.y - p1.y) / (p4.x - p1.x);
     
+    CGFloat angle = calculateAngle(p1, p2, p3);
+    NSLog(@"差值:%lf, 角:%lf, s1:%lf, s2:%lf", fabs(slope12 - slope13), angle, slope12, slope13);
     // 判断斜率是否接近（差值小于 tolerance）
-    if (fabs(slope12 - slope13) <= tolerance &&
-        fabs(slope12 - slope14) <= tolerance) {
+    if (fabs(slope12 - slope13) <= tolerance) {
         return YES;
     }
     return NO;
+}
+
+// 计算三个点的夹角
+CGFloat calculateAngle(CGPoint p1, CGPoint p2, CGPoint p3) {
+    // 计算向量 AB 和 BC
+    CGFloat ab_x = p2.x - p1.x;
+    CGFloat ab_y = p2.y - p1.y;
+    CGFloat bc_x = p3.x - p2.x;
+    CGFloat bc_y = p3.y - p2.y;
+    
+    // 计算点积 AB · BC
+    CGFloat dotProduct = (ab_x * bc_x) + (ab_y * bc_y);
+    
+    // 计算向量模 |AB| 和 |BC|
+    CGFloat magnitudeAB = sqrt(ab_x * ab_x + ab_y * ab_y);
+    CGFloat magnitudeBC = sqrt(bc_x * bc_x + bc_y * bc_y);
+    
+    // 防止除以零
+    if (magnitudeAB == 0 || magnitudeBC == 0) {
+        return 0; // 返回 0 表示无法计算
+    }
+    
+    // 计算余弦值
+    CGFloat cosTheta = dotProduct / (magnitudeAB * magnitudeBC);
+    
+    // 防止浮点精度问题导致 cosTheta 超出 [-1, 1] 范围
+    cosTheta = fmin(fmax(cosTheta, -1.0), 1.0);
+    
+    // 计算夹角（弧度）
+    CGFloat angleInRadians = acos(cosTheta);
+    
+    // 转换为角度
+    CGFloat angleInDegrees = angleInRadians * (180.0 / M_PI);
+    return angleInDegrees;
 }
 
 @end
