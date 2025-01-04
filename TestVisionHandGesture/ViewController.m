@@ -18,6 +18,7 @@
 @property (nonatomic, strong) NSURL *videoOutputURL; // 视频输出文件路径
 
 @property (nonatomic, strong) UILabel *isVideoLabel; // 视频输出文件路径
+@property (nonatomic, strong) AVSpeechSynthesizer *speechSynthesizer;
 
 
 @end
@@ -28,6 +29,7 @@
     [super viewDidLoad];
     [self setupCamera];
     
+    
     self.isVideoLabel = [[UILabel alloc] initWithFrame:CGRectMake((self.view.frame.size.width - 140)/2, 90, 140, 40)];
     self.isVideoLabel.text = @"正在录制...";
     self.isVideoLabel.textColor = [UIColor whiteColor];
@@ -35,6 +37,15 @@
     self.isVideoLabel.textAlignment = NSTextAlignmentCenter;
     self.isVideoLabel.hidden = YES;
     [self.view addSubview:self.isVideoLabel];
+    
+    // 初始化语音合成器
+    self.speechSynthesizer = [[AVSpeechSynthesizer alloc] init];
+    
+
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
 }
 
 - (void)setupCamera {
@@ -128,6 +139,7 @@
                 NSLog(@"录制停止++++++++++++++");
                 if ([self.movieFileOutput isRecording]) {
                     NSLog(@"录制fuckkkkkkk");
+                    [self speakText:@"结束录制"];
                     [self.movieFileOutput stopRecording]; // 录制停止后会触发代理方法
                 }
             }
@@ -150,6 +162,7 @@
                 _isVideo = YES;
                 _startVideoDate = [NSDate date];
                 NSLog(@"录制开始++++++++++++++");
+                [self speakText:@"开始录制"];
                 self.isVideoLabel.hidden = NO;
                 
                 if (![self.movieFileOutput isRecording]) {
@@ -412,6 +425,26 @@ CGFloat calculateAngle(CGPoint p1, CGPoint p2, CGPoint p3) {
     // 转换为角度
     CGFloat angleInDegrees = angleInRadians * (180.0 / M_PI);
     return angleInDegrees;
+}
+
+- (void)speakText:(NSString *)text {
+    // 创建语音合成的 Utterance 对象
+    AVSpeechUtterance *utterance = [[AVSpeechUtterance alloc] initWithString:text];
+    
+    // 设置语音语言 (中文: zh-CN, 英文: en-US)
+    utterance.voice = [AVSpeechSynthesisVoice voiceWithLanguage:@"zh-CN"];
+    
+    // 设置语速 (范围: 0.0 - 1.0)
+    utterance.rate = AVSpeechUtteranceDefaultSpeechRate; // 或自定义: 0.5
+    
+    // 设置音调 (范围: 0.5 - 2.0)
+    utterance.pitchMultiplier = 1.0;
+    
+    // 设置语音音量 (范围: 0.0 - 1.0)
+    utterance.volume = 1.0;
+    
+    // 开始语音朗读
+    [self.speechSynthesizer speakUtterance:utterance];
 }
 
 @end
