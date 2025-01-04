@@ -3,7 +3,7 @@
 #import <Vision/Vision.h>
 #import "ViewController.h"
 
-@interface ViewController () <AVCaptureVideoDataOutputSampleBufferDelegate>
+@interface ViewController () <AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureFileOutputRecordingDelegate>
 
 @property (nonatomic, strong) AVCaptureSession *captureSession;
 @property (nonatomic, strong) AVCaptureVideoPreviewLayer *previewLayer;
@@ -13,6 +13,8 @@
 @property (nonatomic, strong) NSDate *startVideoDate; //开始录制时间
 @property (nonatomic, strong) NSDate *stopVideoDate; //停止录制时间
 
+@property (nonatomic, strong) AVCaptureMovieFileOutput *movieFileOutput; // 视频录制输出
+@property (nonatomic, strong) NSURL *videoOutputURL; // 视频输出文件路径
 
 @end
 
@@ -46,13 +48,42 @@
         [self.captureSession addInput:cameraInput];
     }
     
+    
+    //输入音频
+    error = nil;
+    AVCaptureDevice *captureDevice = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeAudio];
+    AVCaptureDeviceInput *audioInput = [AVCaptureDeviceInput deviceInputWithDevice:captureDevice error:&error];
+    if (audioInput && [self.captureSession canAddInput:audioInput]) {
+        [self.captureSession addInput:audioInput];
+    }
+
+    
     // 设置摄像头输出
     AVCaptureVideoDataOutput *videoOutput = [[AVCaptureVideoDataOutput alloc] init];
     [videoOutput setSampleBufferDelegate:self queue:dispatch_get_main_queue()];
     if ([self.captureSession canAddOutput:videoOutput]) {
         [self.captureSession addOutput:videoOutput];
     }
+
+    // 输出视频
+    // 初始化 AVCaptureMovieFileOutput
+    self.movieFileOutput = [[AVCaptureMovieFileOutput alloc] init];
     
+    //捕获会话中特定捕获输入对象和捕获输出对象之间的连接
+        AVCaptureConnection *captureConnection = [self.movieFileOutput connectionWithMediaType:AVMediaTypeVideo];
+        
+        //设置防抖
+        if ([captureConnection isVideoStabilizationSupported]) {
+            captureConnection.preferredVideoStabilizationMode = AVCaptureVideoStabilizationModeAuto;
+        }
+        
+        //预览图层和视频方向保持一致
+        captureConnection.videoOrientation = [self.previewLayer connection].videoOrientation;
+    
+    if ([self.captureSession canAddOutput:self.movieFileOutput]) {
+        [self.captureSession addOutput:self.movieFileOutput];
+    }
+
     // 设置视频预览层
     self.previewLayer = [[AVCaptureVideoPreviewLayer alloc] initWithSession:self.captureSession];
     self.previewLayer.frame = self.view.bounds;
@@ -82,6 +113,10 @@
                 _stopVideoDate = [NSDate date];
                 _okCount = 0;
                 NSLog(@"录制停止++++++++++++++");
+                if ([self.movieFileOutput isRecording]) {
+                    NSLog(@"录制fuckkkkkkk");
+                    [self.movieFileOutput stopRecording]; // 录制停止后会触发代理方法
+                }
             }
 
         } else {
@@ -102,6 +137,13 @@
                 _isVideo = YES;
                 _startVideoDate = [NSDate date];
                 NSLog(@"录制开始++++++++++++++");
+                
+                if (![self.movieFileOutput isRecording]) {
+                    self.videoOutputURL = [self tempFileURL]; // 获取临时文件路径
+                    NSLog(@"录制目录:%@", self.videoOutputURL);
+                    [self.movieFileOutput startRecordingToOutputFileURL:self.videoOutputURL recordingDelegate:self];
+                }
+
             }
         }
     } else {
@@ -114,6 +156,55 @@
             NSLog(@"录制取消");
         }
         _okCount = 0;
+    }
+}
+
+- (NSURL *)tempFileURL {
+    NSString *documentDirectory = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) lastObject];
+//    NSString *outputPath = [documentDirectory stringByAppendingPathComponent:[NSString stringWithFormat:@"output-%@.mov", [[NSUUID UUID] UUIDString]]];
+    NSString *outputPath = [documentDirectory stringByAppendingPathComponent:[NSString stringWithFormat:@"output-%d.mov", arc4random_uniform(10000)]];
+
+    
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+        if ([fileManager fileExistsAtPath:outputPath]) {
+            NSError *error;
+            NSDictionary *fileAttributes = [fileManager attributesOfItemAtPath:outputPath error:&error];
+            if (!error) {
+                NSNumber *fileSize = [fileAttributes objectForKey:NSFileSize];
+                NSLog(@"录制文件大小为: %@ bytes", fileSize);
+            } else {
+                NSLog(@"录制获取文件属性时出错: %@", error);
+            }
+        } else {
+            NSLog(@"录制文件不存在");
+        }
+    
+    return [NSURL fileURLWithPath:outputPath];
+}
+
+#pragma mark - AVCaptureFileOutputRecordingDelegate
+
+- (void)captureOutput:(AVCaptureFileOutput *)output didStartRecordingToOutputFileAtURL:(NSURL *)fileURL fromConnections:(NSArray<AVCaptureConnection *> *)connections {
+    NSLog(@"录制开始回调：%@", fileURL.absoluteString);
+
+}
+
+
+- (void)captureOutput:(AVCaptureFileOutput *)output didFinishRecordingToOutputFileAtURL:(NSURL *)outputFileURL fromConnections:(NSArray<AVCaptureConnection *> *)connections error:(NSError *)error {
+    if (error) {
+        NSLog(@"录制视频失败: %@", error.localizedDescription);
+        return;
+    }
+
+    // 保存视频到相册
+    UISaveVideoAtPathToSavedPhotosAlbum(outputFileURL.path, self, @selector(video:didFinishSavingWithError:contextInfo:), NULL);
+}
+
+- (void)video:(NSString *)videoPath didFinishSavingWithError:(NSError *)error contextInfo:(void *)contextInfo {
+    if (error) {
+        NSLog(@"录制保存视频失败: %@", error.localizedDescription);
+    } else {
+        NSLog(@"录制视频已成功保存到相册: %@", videoPath);
     }
 }
 
