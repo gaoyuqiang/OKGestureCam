@@ -2,6 +2,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <Vision/Vision.h>
 #import "ViewController.h"
+#import "Tool.h"
 
 @interface ViewController () <AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureFileOutputRecordingDelegate>
 
@@ -16,6 +17,9 @@
 @property (nonatomic, strong) AVCaptureMovieFileOutput *movieFileOutput; // 视频录制输出
 @property (nonatomic, strong) NSURL *videoOutputURL; // 视频输出文件路径
 
+@property (nonatomic, strong) UILabel *isVideoLabel; // 视频输出文件路径
+
+
 @end
 
 @implementation ViewController
@@ -23,6 +27,14 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     [self setupCamera];
+    
+    self.isVideoLabel = [[UILabel alloc] initWithFrame:CGRectMake((self.view.frame.size.width - 140)/2, 90, 140, 40)];
+    self.isVideoLabel.text = @"正在录制...";
+    self.isVideoLabel.textColor = [UIColor whiteColor];
+    self.isVideoLabel.backgroundColor = [UIColor redColor];
+    self.isVideoLabel.textAlignment = NSTextAlignmentCenter;
+    self.isVideoLabel.hidden = YES;
+    [self.view addSubview:self.isVideoLabel];
 }
 
 - (void)setupCamera {
@@ -110,6 +122,7 @@
             if (timeDifference > 5) {
                 //录制超过5s 此时看到ok手势 要停止video
                 _isVideo = NO;
+                self.isVideoLabel.hidden = YES;
                 _stopVideoDate = [NSDate date];
                 _okCount = 0;
                 NSLog(@"录制停止++++++++++++++");
@@ -137,6 +150,7 @@
                 _isVideo = YES;
                 _startVideoDate = [NSDate date];
                 NSLog(@"录制开始++++++++++++++");
+                self.isVideoLabel.hidden = NO;
                 
                 if (![self.movieFileOutput isRecording]) {
                     self.videoOutputURL = [self tempFileURL]; // 获取临时文件路径
@@ -205,6 +219,7 @@
         NSLog(@"录制保存视频失败: %@", error.localizedDescription);
     } else {
         NSLog(@"录制视频已成功保存到相册: %@", videoPath);
+        [Tool showToast:@"录制视频保存成功"];
     }
 }
 

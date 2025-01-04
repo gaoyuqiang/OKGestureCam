@@ -14,6 +14,7 @@
 		BCC0D7BC2D28D7DB0016AB49 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BCC0D7BB2D28D7DB0016AB49 /* Assets.xcassets */; };
 		BCC0D7BF2D28D7DB0016AB49 /* Base in Resources */ = {isa = PBXBuildFile; fileRef = BCC0D7BE2D28D7DB0016AB49 /* Base */; };
 		BCC0D7C22D28D7DB0016AB49 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = BCC0D7C12D28D7DB0016AB49 /* main.m */; };
+		BCC0D7CA2D2925320016AB49 /* Tool.m in Sources */ = {isa = PBXBuildFile; fileRef = BCC0D7C82D2925320016AB49 /* Tool.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,6 +30,8 @@
 		BCC0D7BE2D28D7DB0016AB49 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		BCC0D7C02D28D7DB0016AB49 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BCC0D7C12D28D7DB0016AB49 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		BCC0D7C82D2925320016AB49 /* Tool.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = Tool.m; sourceTree = "<group>"; };
+		BCC0D7C92D2925320016AB49 /* Tool.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Tool.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -67,6 +70,8 @@
 				BCC0D7B32D28D7DA0016AB49 /* SceneDelegate.m */,
 				BCC0D7B52D28D7DA0016AB49 /* ViewController.h */,
 				BCC0D7B62D28D7DA0016AB49 /* ViewController.m */,
+				BCC0D7C92D2925320016AB49 /* Tool.h */,
+				BCC0D7C82D2925320016AB49 /* Tool.m */,
 				BCC0D7B82D28D7DA0016AB49 /* Main.storyboard */,
 				BCC0D7BB2D28D7DB0016AB49 /* Assets.xcassets */,
 				BCC0D7BD2D28D7DB0016AB49 /* LaunchScreen.storyboard */,
@@ -146,6 +151,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCC0D7CA2D2925320016AB49 /* Tool.m in Sources */,
 				BCC0D7B72D28D7DA0016AB49 /* ViewController.m in Sources */,
 				BCC0D7B12D28D7DA0016AB49 /* AppDelegate.m in Sources */,
 				BCC0D7C22D28D7DB0016AB49 /* main.m in Sources */,
