@@ -8,6 +8,11 @@
 @property (nonatomic, strong) AVCaptureSession *captureSession;
 @property (nonatomic, strong) AVCaptureVideoPreviewLayer *previewLayer;
 @property (nonatomic, strong) CALayer *overlayLayer;
+@property (nonatomic, assign) NSInteger okCount;
+@property (nonatomic, assign) BOOL isVideo; //正在录制
+@property (nonatomic, strong) NSDate *startVideoDate; //开始录制时间
+@property (nonatomic, strong) NSDate *stopVideoDate; //停止录制时间
+
 
 @end
 
@@ -66,10 +71,57 @@
 #pragma mark - AVCaptureVideoDataOutputSampleBufferDelegate
 
 - (void)captureOutput:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer fromConnection:(AVCaptureConnection *)connection {
+    BOOL isOk = [self isOkGesture:output didOutputSampleBuffer:sampleBuffer fromConnection:connection];
+    if (isOk) {
+        //是ok手势
+        if (_isVideo) {
+            NSTimeInterval timeDifference = [[NSDate date] timeIntervalSinceDate:self.startVideoDate];
+            if (timeDifference > 5) {
+                //录制超过5s 此时看到ok手势 要停止video
+                _isVideo = NO;
+                _stopVideoDate = [NSDate date];
+                _okCount = 0;
+                NSLog(@"录制停止++++++++++++++");
+            }
+
+        } else {
+            //没有录制
+            if (self.stopVideoDate) {
+                NSTimeInterval timeDifference = [[NSDate date] timeIntervalSinceDate:self.stopVideoDate];
+                if (timeDifference <= 5) {
+                    //离上次结束时间太短
+                    NSLog(@"时间太短");
+                    return;
+                }
+            }
+            _okCount++;
+            NSLog(@"录制准确count:%ld", _okCount);
+            CGFloat maxOkCount = 15;
+            if (_okCount > maxOkCount) {
+                //开始录制 连续15次ok
+                _isVideo = YES;
+                _startVideoDate = [NSDate date];
+                NSLog(@"录制开始++++++++++++++");
+            }
+        }
+    } else {
+        //不是ok手势
+        if (_isVideo) {
+            return;
+        }
+        
+        if (_okCount != 0) {
+            NSLog(@"录制取消");
+        }
+        _okCount = 0;
+    }
+}
+
+- (BOOL)isOkGesture:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer fromConnection:(AVCaptureConnection *)connection {
     // 获取视频帧
     CVPixelBufferRef pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer);
     if (!pixelBuffer) {
-        return;
+        return NO;
     }
     
     // 创建 Vision 请求
@@ -84,7 +136,7 @@
     
     if (error) {
         NSLog(@"Failed to perform hand pose detection: %@", error.localizedDescription);
-        return;
+        return NO;
     }
     
     // 清除之前的关键点图层
@@ -141,6 +193,7 @@
                 if (thumbAndMiddleDismiss <= thumbAndRingDismiss && thumbAndRingDismiss*0.90 <= thumbAndLittleDismiss) {
                     if (thumbAndMiddleDismiss > thumbAndIndexDismiss * 5) {
                         NSLog(@"三指距离 YES %lf %lf, %lf, %lf", thumbAndMiddleDismiss/thumbAndIndexDismiss, thumbAndMiddleDismiss, thumbAndRingDismiss, thumbAndLittleDismiss);
+                        return YES;
                     } else {
                         NSLog(@"三指距离 NO %lf %lf, %lf, %lf", thumbAndMiddleDismiss/thumbAndIndexDismiss, thumbAndMiddleDismiss, thumbAndRingDismiss, thumbAndLittleDismiss);
                     }
@@ -185,6 +238,7 @@
         //就一个result
         break;
     }
+    return NO;
 }
 
 - (CGPoint)pointInHand:(VNHumanHandPoseObservationJointName)key handObservation:(VNHumanHandPoseObservation *)handObservation {
