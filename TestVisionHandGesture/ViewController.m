@@ -41,6 +41,7 @@
     [super viewDidLoad];
     [self setupCamera];
     
+    [UIApplication sharedApplication].idleTimerDisabled = YES;
     
     self.isVideoLabel = [[UILabel alloc] initWithFrame:CGRectMake((self.view.frame.size.width - 140)/2, 90, 140, 40)];
     self.isVideoLabel.text = @"正在录制...";
