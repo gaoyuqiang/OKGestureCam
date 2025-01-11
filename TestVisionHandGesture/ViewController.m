@@ -7,6 +7,15 @@
 @interface ViewController () <AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureFileOutputRecordingDelegate>
 
 @property (nonatomic, strong) AVCaptureSession *captureSession;
+//output
+@property (strong, nonatomic) AVCaptureVideoDataOutput *videoOutput;
+@property (strong, nonatomic) AVCaptureAudioDataOutput *audioOutput;
+
+//writer
+@property (strong, nonatomic) AVAssetWriter *assetWriter;
+@property (strong, nonatomic) AVAssetWriterInput *videoWriterInput;
+@property (strong, nonatomic) AVAssetWriterInput *audioWriterInput;
+
 @property (nonatomic, strong) AVCaptureVideoPreviewLayer *previewLayer;
 @property (nonatomic, strong) CALayer *overlayLayer;
 @property (nonatomic, assign) NSInteger okCount;
@@ -20,6 +29,9 @@
 @property (nonatomic, strong) UILabel *isVideoLabel; // 视频输出文件路径
 @property (nonatomic, strong) AVSpeechSynthesizer *speechSynthesizer;
 
+@property (nonatomic, assign) BOOL canWrite; // 视频输出文件路径
+
+@property (nonatomic, strong) NSURL *tempFileURL; // 视频输出文件路径
 
 @end
 
@@ -82,30 +94,39 @@
 
     
     // 设置摄像头输出
-    AVCaptureVideoDataOutput *videoOutput = [[AVCaptureVideoDataOutput alloc] init];
-    [videoOutput setSampleBufferDelegate:self queue:dispatch_get_main_queue()];
-    if ([self.captureSession canAddOutput:videoOutput]) {
-        [self.captureSession addOutput:videoOutput];
+    self.videoOutput = [[AVCaptureVideoDataOutput alloc] init];
+    self.videoOutput.alwaysDiscardsLateVideoFrames = YES; //巨坑: 这如果不设置, 前几秒会卡在第一桢! 一定要设置
+    [self.videoOutput setSampleBufferDelegate:self queue:dispatch_get_main_queue()];
+    if ([self.captureSession canAddOutput:self.videoOutput]) {
+        [self.captureSession addOutput:self.videoOutput];
     }
+    
+    // 设置音频输出
+    self.audioOutput = [[AVCaptureAudioDataOutput alloc] init];
+    [self.audioOutput setSampleBufferDelegate:self queue:dispatch_get_main_queue()];
+    [self.captureSession addOutput:self.audioOutput];
+
+    //设置writer
+    [self setupAssetWriter];
 
     // 输出视频
     // 初始化 AVCaptureMovieFileOutput
-    self.movieFileOutput = [[AVCaptureMovieFileOutput alloc] init];
-    
-    //捕获会话中特定捕获输入对象和捕获输出对象之间的连接
-        AVCaptureConnection *captureConnection = [self.movieFileOutput connectionWithMediaType:AVMediaTypeVideo];
-        
-        //设置防抖
-        if ([captureConnection isVideoStabilizationSupported]) {
-            captureConnection.preferredVideoStabilizationMode = AVCaptureVideoStabilizationModeAuto;
-        }
-        
-        //预览图层和视频方向保持一致
-        captureConnection.videoOrientation = [self.previewLayer connection].videoOrientation;
-    
-    if ([self.captureSession canAddOutput:self.movieFileOutput]) {
-        [self.captureSession addOutput:self.movieFileOutput];
-    }
+//    self.movieFileOutput = [[AVCaptureMovieFileOutput alloc] init];
+//
+//    //捕获会话中特定捕获输入对象和捕获输出对象之间的连接
+//        AVCaptureConnection *captureConnection = [self.movieFileOutput connectionWithMediaType:AVMediaTypeVideo];
+//
+//        //设置防抖
+//        if ([captureConnection isVideoStabilizationSupported]) {
+//            captureConnection.preferredVideoStabilizationMode = AVCaptureVideoStabilizationModeAuto;
+//        }
+//
+//        //预览图层和视频方向保持一致
+//        captureConnection.videoOrientation = [self.previewLayer connection].videoOrientation;
+//
+//    if ([self.captureSession canAddOutput:self.movieFileOutput]) {
+//        [self.captureSession addOutput:self.movieFileOutput];
+//    }
 
     // 设置视频预览层
     self.previewLayer = [[AVCaptureVideoPreviewLayer alloc] initWithSession:self.captureSession];
@@ -119,78 +140,151 @@
     [self.view.layer addSublayer:self.overlayLayer];
     
     // 启动摄像头会话
-    [self.captureSession startRunning];
+//    [self.captureSession startRunning];
+    // 开始捕获
+//    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+//        [self.captureSession startRunning];
+        [self.captureSession startRunning];
+//        [self.assetWriter startWriting];
+//        [self.assetWriter startSessionAtSourceTime:kCMTimeZero];
+//    });
 }
 
 #pragma mark - AVCaptureVideoDataOutputSampleBufferDelegate
 
 - (void)captureOutput:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer fromConnection:(AVCaptureConnection *)connection {
-    BOOL isOk = [self isOkGesture:output didOutputSampleBuffer:sampleBuffer fromConnection:connection];
-    if (isOk) {
-        //是ok手势
-        if (_isVideo) {
-            NSTimeInterval timeDifference = [[NSDate date] timeIntervalSinceDate:self.startVideoDate];
-            if (timeDifference > 5) {
-                //录制超过5s 此时看到ok手势 要停止video
-                _isVideo = NO;
-                self.isVideoLabel.hidden = YES;
-                _stopVideoDate = [NSDate date];
-                _okCount = 0;
-                NSLog(@"录制停止++++++++++++++");
-                if ([self.movieFileOutput isRecording]) {
-                    NSLog(@"录制fuckkkkkkk");
+    if (output == self.videoOutput) {
+        BOOL isOk = [self isOkGesture:output didOutputSampleBuffer:sampleBuffer fromConnection:connection];
+        if (isOk) {
+            //是ok手势
+            if (_isVideo) {
+                NSTimeInterval timeDifference = [[NSDate date] timeIntervalSinceDate:self.startVideoDate];
+                if (timeDifference > 5) {
+                    //录制超过5s 此时看到ok手势 要停止video
+                    _isVideo = NO;
+                    self.isVideoLabel.hidden = YES;
+                    _stopVideoDate = [NSDate date];
+                    _okCount = 0;
+                    NSLog(@"录制停止++++++++++++++");
+                    //                if ([self.movieFileOutput isRecording]) {
+                    //                    NSLog(@"录制fuckkkkkkk");
+                    //                    [self speakText:@"结束录制"];
+                    //                    [self.movieFileOutput stopRecording]; // 录制停止后会触发代理方法
+                    //                }
                     [self speakText:@"结束录制"];
-                    [self.movieFileOutput stopRecording]; // 录制停止后会触发代理方法
+                    [self.assetWriter finishWritingWithCompletionHandler:^{
+                        NSLog(@"Finished writing");
+                        // 保存视频到相册
+                        UISaveVideoAtPathToSavedPhotosAlbum([self tempFileURL].path, self, @selector(video:didFinishSavingWithError:contextInfo:), NULL);
+                        
+                        //重置writer
+                        [self setupAssetWriter]; // 重新初始化
+                    }];
                 }
-            }
-
-        } else {
-            //没有录制
-            if (self.stopVideoDate) {
-                NSTimeInterval timeDifference = [[NSDate date] timeIntervalSinceDate:self.stopVideoDate];
-                if (timeDifference <= 5) {
-                    //离上次结束时间太短
-                    NSLog(@"时间太短");
-                    return;
-                }
-            }
-            _okCount++;
-            NSLog(@"录制准确count:%ld", _okCount);
-            CGFloat maxOkCount = 15;
-            if (_okCount > maxOkCount) {
-                //开始录制 连续15次ok
-                _isVideo = YES;
-                _startVideoDate = [NSDate date];
-                NSLog(@"录制开始++++++++++++++");
-                [self speakText:@"开始录制"];
-                self.isVideoLabel.hidden = NO;
                 
-                if (![self.movieFileOutput isRecording]) {
-                    self.videoOutputURL = [self tempFileURL]; // 获取临时文件路径
-                    NSLog(@"录制目录:%@", self.videoOutputURL);
-                    [self.movieFileOutput startRecordingToOutputFileURL:self.videoOutputURL recordingDelegate:self];
+            } else {
+                //没有录制
+                if (self.stopVideoDate) {
+                    NSTimeInterval timeDifference = [[NSDate date] timeIntervalSinceDate:self.stopVideoDate];
+                    if (timeDifference <= 5) {
+                        //离上次结束时间太短
+                        NSLog(@"时间太短");
+                        return;
+                    }
                 }
-
+                _okCount++;
+                NSLog(@"录制准确count:%ld", _okCount);
+                CGFloat maxOkCount = 15;
+                if (_okCount > maxOkCount) {
+                    //开始录制 连续15次ok
+                    _isVideo = YES;
+                    _startVideoDate = [NSDate date];
+                    NSLog(@"录制开始++++++++++++++");
+                    [self speakText:@"开始录制"];
+                    self.isVideoLabel.hidden = NO;
+                    
+                    //                if (![self.movieFileOutput isRecording]) {
+                    //                    self.videoOutputURL = [self tempFileURL]; // 获取临时文件路径
+                    //                    NSLog(@"录制目录:%@", self.videoOutputURL);
+                    //                    [self.movieFileOutput startRecordingToOutputFileURL:self.videoOutputURL recordingDelegate:self];
+                    //                }
+                    if (output == self.videoOutput) {
+                        [self.assetWriter startWriting];
+                        //这两行代码一定要写在这里 不能写CMTimeZero
+                        CMTime presentationTime = CMSampleBufferGetPresentationTimeStamp(sampleBuffer);
+                        [self.assetWriter startSessionAtSourceTime:presentationTime];
+                    }
+                    
+                }
+            }
+        } else {
+            //不是ok手势
+            if (!_isVideo) {
+                if (_okCount != 0) {
+                    NSLog(@"录制取消");
+                }
+                _okCount = 0;
             }
         }
-    } else {
-        //不是ok手势
-        if (_isVideo) {
-            return;
+    }
+    
+    if (_isVideo) {
+        if (output == self.videoOutput && self.videoWriterInput.isReadyForMoreMediaData) {
+            [self.videoWriterInput appendSampleBuffer:sampleBuffer];
+        } else if (output == self.audioOutput && self.audioWriterInput.isReadyForMoreMediaData) {
+            [self.audioWriterInput appendSampleBuffer:sampleBuffer];
         }
-        
-        if (_okCount != 0) {
-            NSLog(@"录制取消");
-        }
-        _okCount = 0;
+    }
+
+}
+
+
+- (void)setupAssetWriter {
+    NSError *error = nil;
+//    NSString *outputFilePath = [NSHomeDirectory() stringByAppendingPathComponent:[@"capture" stringByAppendingPathExtension:@"mp4"]];
+//    NSURL *outputFileURL = [NSURL fileURLWithPath:outputFilePath];
+    _tempFileURL = nil;
+    NSURL *outputFileURL = [self tempFileURL];
+
+    self.assetWriter = [AVAssetWriter assetWriterWithURL:outputFileURL fileType:AVFileTypeMPEG4 error:&error];
+//    self.assetWriter = [AVAssetWriter assetWriterWithURL:outputFileURL fileType:AVFileTypeQuickTimeMovie error:&error];
+    if (error) {
+        NSLog(@"Error: %@", error.localizedDescription);
+        return;
+    }
+    
+    // 设置视频输入
+    NSDictionary *videoSettings = [self.videoOutput recommendedVideoSettingsForAssetWriterWithOutputFileType:AVFileTypeMPEG4];
+    self.videoWriterInput = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:videoSettings];
+    self.videoWriterInput.expectsMediaDataInRealTime = YES;
+    if ([self.assetWriter canAddInput:self.videoWriterInput]) {
+        [self.assetWriter addInput:self.videoWriterInput];
+    }
+    
+    // 设置音频输入
+    NSDictionary *audioSettings = [self.audioOutput recommendedAudioSettingsForAssetWriterWithOutputFileType:AVFileTypeMPEG4];
+    self.audioWriterInput = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeAudio outputSettings:audioSettings];
+    self.audioWriterInput.expectsMediaDataInRealTime = YES;
+    if ([self.assetWriter canAddInput:self.audioWriterInput]) {
+        [self.assetWriter addInput:self.audioWriterInput];
     }
 }
+
+//#pragma mark - AVCaptureAudioDataOutputSampleBufferDelegate
+//
+//- (void)captureOutput:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer fromConnection:(AVCaptureConnection *)connection; ？？？一样？？？
+//}
 
 - (NSURL *)tempFileURL {
     NSString *documentDirectory = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) lastObject];
 //    NSString *outputPath = [documentDirectory stringByAppendingPathComponent:[NSString stringWithFormat:@"output-%@.mov", [[NSUUID UUID] UUIDString]]];
-    NSString *outputPath = [documentDirectory stringByAppendingPathComponent:[NSString stringWithFormat:@"output-%d.mov", arc4random_uniform(10000)]];
-
+    NSString *outputPath = nil;
+    if (_tempFileURL == nil) {
+        outputPath = [documentDirectory stringByAppendingPathComponent:[NSString stringWithFormat:@"output-%d.mp4", arc4random_uniform(1000000)]];
+        _tempFileURL = [NSURL fileURLWithPath:outputPath];
+    } else {
+        outputPath = _tempFileURL.path;
+    }
     
     NSFileManager *fileManager = [NSFileManager defaultManager];
         if ([fileManager fileExistsAtPath:outputPath]) {
@@ -199,6 +293,20 @@
             if (!error) {
                 NSNumber *fileSize = [fileAttributes objectForKey:NSFileSize];
                 NSLog(@"录制文件大小为: %@ bytes", fileSize);
+                
+                // 获取本地 MP4 文件的路径
+                NSString *filePath = outputPath;
+                 NSURL *fileURL = [NSURL fileURLWithPath:filePath];
+                 
+                 // 创建 AVURLAsset 对象
+                 AVURLAsset *asset = [AVURLAsset URLAssetWithURL:fileURL options:nil];
+                 
+                 // 获取时长
+                 CMTime duration = asset.duration;
+                 float durationInSeconds = CMTimeGetSeconds(duration);
+                 
+                 NSLog(@"视频时长: %.2f 秒", durationInSeconds);
+                
             } else {
                 NSLog(@"录制获取文件属性时出错: %@", error);
             }
@@ -240,7 +348,10 @@
     // 获取视频帧
     CVPixelBufferRef pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer);
     if (!pixelBuffer) {
+        NSLog(@"NOOOOOO pix");
         return NO;
+    } else {
+        NSLog(@"video pix");
     }
     
     // 创建 Vision 请求
@@ -446,5 +557,8 @@ CGFloat calculateAngle(CGPoint p1, CGPoint p2, CGPoint p3) {
     // 开始语音朗读
     [self.speechSynthesizer speakUtterance:utterance];
 }
+
+
+
 
 @end
