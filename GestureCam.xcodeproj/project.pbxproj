@@ -18,7 +18,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		BCC0D7AC2D28D7DA0016AB49 /* 快乐时光.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "快乐时光.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BCC0D7AC2D28D7DA0016AB49 /* GestureCam.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GestureCam.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BCC0D7AF2D28D7DA0016AB49 /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
 		BCC0D7B02D28D7DA0016AB49 /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
 		BCC0D7B22D28D7DA0016AB49 /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SceneDelegate.h; sourceTree = "<group>"; };
@@ -48,7 +48,7 @@
 		BCC0D7A32D28D7DA0016AB49 = {
 			isa = PBXGroup;
 			children = (
-				BCC0D7AE2D28D7DA0016AB49 /* TestVisionHandGesture */,
+				BCC0D7AE2D28D7DA0016AB49 /* GestureCam */,
 				BCC0D7AD2D28D7DA0016AB49 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -56,12 +56,12 @@
 		BCC0D7AD2D28D7DA0016AB49 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				BCC0D7AC2D28D7DA0016AB49 /* 快乐时光.app */,
+				BCC0D7AC2D28D7DA0016AB49 /* GestureCam.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		BCC0D7AE2D28D7DA0016AB49 /* TestVisionHandGesture */ = {
+		BCC0D7AE2D28D7DA0016AB49 /* GestureCam */ = {
 			isa = PBXGroup;
 			children = (
 				BCC0D7AF2D28D7DA0016AB49 /* AppDelegate.h */,
@@ -78,15 +78,15 @@
 				BCC0D7C02D28D7DB0016AB49 /* Info.plist */,
 				BCC0D7C12D28D7DB0016AB49 /* main.m */,
 			);
-			path = TestVisionHandGesture;
+			path = GestureCam;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		BCC0D7AB2D28D7DA0016AB49 /* TestVisionHandGesture */ = {
+		BCC0D7AB2D28D7DA0016AB49 /* GestureCam */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = BCC0D7C52D28D7DB0016AB49 /* Build configuration list for PBXNativeTarget "TestVisionHandGesture" */;
+			buildConfigurationList = BCC0D7C52D28D7DB0016AB49 /* Build configuration list for PBXNativeTarget "GestureCam" */;
 			buildPhases = (
 				BCC0D7A82D28D7DA0016AB49 /* Sources */,
 				BCC0D7A92D28D7DA0016AB49 /* Frameworks */,
@@ -96,9 +96,9 @@
 			);
 			dependencies = (
 			);
-			name = TestVisionHandGesture;
-			productName = TestVisionHandGesture;
-			productReference = BCC0D7AC2D28D7DA0016AB49 /* 快乐时光.app */;
+			name = GestureCam;
+			productName = GestureCam;
+			productReference = BCC0D7AC2D28D7DA0016AB49 /* GestureCam.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -115,7 +115,7 @@
 					};
 				};
 			};
-			buildConfigurationList = BCC0D7A72D28D7DA0016AB49 /* Build configuration list for PBXProject "TestVisionHandGesture" */;
+			buildConfigurationList = BCC0D7A72D28D7DA0016AB49 /* Build configuration list for PBXProject "GestureCam" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -128,7 +128,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				BCC0D7AB2D28D7DA0016AB49 /* TestVisionHandGesture */,
+				BCC0D7AB2D28D7DA0016AB49 /* GestureCam */,
 			);
 		};
 /* End PBXProject section */
@@ -306,8 +306,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = JU54HYNVYR;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = TestVisionHandGesture/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "快乐时光";
+				INFOPLIST_FILE = GestureCam/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GestureCam;
 				INFOPLIST_KEY_NSCameraUsageDescription = "需要访问相机来录制视频";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "需要访问麦克风来录制音频";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "需要保存录制的视频到相册";
@@ -322,8 +322,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = test.TestVisionHandGesture;
-				PRODUCT_NAME = "快乐时光";
+				PRODUCT_BUNDLE_IDENTIFIER = com.gqf.GestureCam;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -338,8 +338,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = JU54HYNVYR;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = TestVisionHandGesture/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "快乐时光";
+				INFOPLIST_FILE = GestureCam/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GestureCam;
 				INFOPLIST_KEY_NSCameraUsageDescription = "需要访问相机来录制视频";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "需要访问麦克风来录制音频";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "需要保存录制的视频到相册";
@@ -354,8 +354,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = test.TestVisionHandGesture;
-				PRODUCT_NAME = "快乐时光";
+				PRODUCT_BUNDLE_IDENTIFIER = com.gqf.GestureCam;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -364,7 +364,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		BCC0D7A72D28D7DA0016AB49 /* Build configuration list for PBXProject "TestVisionHandGesture" */ = {
+		BCC0D7A72D28D7DA0016AB49 /* Build configuration list for PBXProject "GestureCam" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				BCC0D7C32D28D7DB0016AB49 /* Debug */,
@@ -373,7 +373,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		BCC0D7C52D28D7DB0016AB49 /* Build configuration list for PBXNativeTarget "TestVisionHandGesture" */ = {
+		BCC0D7C52D28D7DB0016AB49 /* Build configuration list for PBXNativeTarget "GestureCam" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				BCC0D7C62D28D7DB0016AB49 /* Debug */,
