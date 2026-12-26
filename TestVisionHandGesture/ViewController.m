@@ -441,6 +441,7 @@
 
 //        NSLog(@"isLine: %@, %lf", thumbAngle > 170 ? @"YES" : @"NO", thumbAngle);
 
+        /** 画红点*/
         for (VNHumanHandPoseObservationJointName key in allKeys) {
             NSError *pointError = nil;
             VNRecognizedPoint *point = [handObservation recognizedPointForKey:key error:&pointError];
