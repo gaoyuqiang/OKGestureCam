@@ -307,7 +307,7 @@
 				DEVELOPMENT_TEAM = JU54HYNVYR;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = TestVisionHandGesture/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = GestureCam;
+				INFOPLIST_KEY_CFBundleDisplayName = "快乐时光";
 				INFOPLIST_KEY_NSCameraUsageDescription = "需要访问相机来录制视频";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "需要访问麦克风来录制音频";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "需要保存录制的视频到相册";
@@ -339,7 +339,7 @@
 				DEVELOPMENT_TEAM = JU54HYNVYR;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = TestVisionHandGesture/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = GestureCam;
+				INFOPLIST_KEY_CFBundleDisplayName = "快乐时光";
 				INFOPLIST_KEY_NSCameraUsageDescription = "需要访问相机来录制视频";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "需要访问麦克风来录制音频";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "需要保存录制的视频到相册";
