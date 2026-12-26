@@ -6,20 +6,20 @@
 
 @interface ViewController () <AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureFileOutputRecordingDelegate>
 
-@property (nonatomic, strong) AVCaptureSession *captureSession;
+@property (nonatomic, strong) AVCaptureSession *captureSession; //会话
 //output
-@property (strong, nonatomic) AVCaptureVideoDataOutput *videoOutput;
-@property (strong, nonatomic) AVCaptureAudioDataOutput *audioOutput;
+@property (strong, nonatomic) AVCaptureVideoDataOutput *videoOutput; //视频输出
+@property (strong, nonatomic) AVCaptureAudioDataOutput *audioOutput; //音频输出
 
 //writer
 @property (strong, nonatomic) AVAssetWriter *assetWriter;
-@property (strong, nonatomic) AVAssetWriterInput *videoWriterInput;
-@property (strong, nonatomic) AVAssetWriterInput *audioWriterInput;
+@property (strong, nonatomic) AVAssetWriterInput *videoWriterInput; //写入器视频输入
+@property (strong, nonatomic) AVAssetWriterInput *audioWriterInput; //写入器音频输入
 
-@property (nonatomic, strong) AVCaptureVideoPreviewLayer *previewLayer;
-@property (nonatomic, strong) CALayer *overlayLayer;
-@property (nonatomic, assign) NSInteger okCount;
-@property (nonatomic, assign) BOOL isVideo; //正在录制
+@property (nonatomic, strong) AVCaptureVideoPreviewLayer *previewLayer; //视频预览层
+@property (nonatomic, strong) CALayer *overlayLayer; //业务展示层
+@property (nonatomic, assign) NSInteger okCount;     //ok连续检测到的帧数
+@property (nonatomic, assign) BOOL isVideo;          //是否正在录制
 @property (nonatomic, strong) NSDate *startVideoDate; //开始录制时间
 @property (nonatomic, strong) NSDate *stopVideoDate; //停止录制时间
 
